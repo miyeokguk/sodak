@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>흥부전 방탈출</title>
+<style>
+  /* ===== 네임스페이스: #q2 이하만 스타일 적용 (호스트와 충돌 방지) ===== */
+  html,body{margin:0;background:#6d604e;overflow:hidden;}  /* 세로 스크롤 제거 */
+  #q2{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif;color:#fff;
+      min-height:100vh;display:flex;justify-content:center;align-items:center;padding:5px;}
+  
+  /* 모바일 최적화: 작은 화면에서는 높이를 동적으로 조정 */
+  @media (max-height: 700px) {
+    #q2 {
+      min-height:auto;
+      align-items:flex-start;
+      padding-top:10px;
+    }
+  }
+  
+  #q2 .card{width:min(95vw,560px);background:#2b2521;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.25),0 2px 4px rgba(0,0,0,.15);
+      padding:12px;}
+      
+  /* 매우 작은 화면에서는 패딩 더 줄이기 */
+  @media (max-height: 600px) {
+    #q2 .card {
+      padding:8px;
+      border-radius:8px;
+    }
+  }
+  
+  #q2 h3{margin:0 0 8px;background:#222;color:#fff;padding:6px;border-radius:8px;text-align:center;font-weight:800;letter-spacing:-.01em;font-size:1rem;}
+  
+  @media (max-height: 600px) {
+    #q2 h3 {
+      margin:0 0 5px;
+      padding:4px;
+      font-size:0.9rem;
+    }
+  }
+  
+  #q2 .hint{margin:0 0 10px;color:#d7d2cc;text-align:center;font-size:13px;line-height:1.3;}
+  
+  @media (max-height: 600px) {
+    #q2 .hint {
+      margin:0 0 6px;
+      font-size:12px;
+    }
+  }
+  
+  #q2 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}  /* 12개면 3x4로 자동 배치 */
+  
+  @media (max-height: 600px) {
+    #q2 .grid {
+      gap:6px;
+    }
+  }
+  
+  #q2 .btn{height:50px;border-radius:10px;border:2px solid #3a2f2f;background:#3b2e2e;color:#f5f5f5;font-size:0.95rem;
+      font-weight:800;text-shadow:1px 1px #000;cursor:pointer;transition:transform .05s ease, filter .15s ease, background .15s ease;
+      display:flex;align-items:center;justify-content:center;text-align:center;}
+      
+  /* 작은 화면에서는 버튼 높이와 폰트 크기 더 줄이기 */
+  @media (max-height: 650px) {
+    #q2 .btn {
+      height:45px;
+      font-size:0.85rem;
+    }
+  }
+  
+  @media (max-height: 600px) {
+    #q2 .btn {
+      height:40px;
+      font-size:0.8rem;
+      border-radius:8px;
+    }
+  }
+  
+  #q2 .btn:active{transform:translateY(1px) scale(.995)}
+  #q2 .btn.active{background:#c62828;border-color:#e26b6b}
+  /* 연속 중복 누름 시 살짝 톡- */
+  #q2 .btn.dupe{animation:bump .18s ease}
+  @keyframes bump{0%{transform:translateY(0)}50%{transform:translateY(-2px)}100%{transform:translateY(0)}}
+  
+  #q2 .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  
+  @media (max-height: 600px) {
+    #q2 .row {
+      gap:6px;
+      margin-top:6px;
+    }
+  }
+  
+  #q2 .wide{grid-column:1/-1;height:48px;border-radius:10px;border:none;font-weight:900;font-size:0.9rem;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;}
+      
+  @media (max-height: 650px) {
+    #q2 .wide {
+      height:42px;
+      font-size:0.85rem;
+    }
+  }
+  
+  @media (max-height: 600px) {
+    #q2 .wide {
+      height:38px;
+      font-size:0.8rem;
+      border-radius:8px;
+    }
+  }
+  
+  #q2 .open{background:linear-gradient(180deg,#ffb000,#f39a00);color:#2b2b2b;box-shadow:0 3px 8px rgba(255,176,0,.25)}
+  #q2 .reset{background:#4a403a;color:#f3f0ee;border:2px solid #5a4d45}
+  #q2 .back{background:#4a403a;color:#f3f0ee;border:2px solid #5a4d45}
+  
+  #q2 .msg{display:none;margin-top:8px;text-align:center;font-weight:800;font-size:0.9rem;}
+  
+  @media (max-height: 600px) {
+    #q2 .msg {
+      margin-top:5px;
+      font-size:0.85rem;
+    }
+  }
+  
+  #q2 .msg.ok{color:#a7ffb3}
+  #q2 .msg.err{color:#ffb3b3}
+  
+  #q2 .next{display:none;margin-top:8px;text-align:center;text-decoration:none;font-weight:900;color:#172a67;background:#eef3ff;
+      border:1px solid #cddcff;border-radius:10px;padding:10px 12px;display:block;font-size:0.9rem;}
+      
+  @media (max-height: 600px) {
+    #q2 .next {
+      margin-top:5px;
+      padding:8px 10px;
+      font-size:0.85rem;
+      border-radius:8px;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="q2">
+  <main class="card" aria-live="polite">
+    <h3 id="q2-title">흥부전 방탈출</h3>
+    <p class="hint" id="q2-hint">다음 중 놀부가 흥부를 도와줄 수 없는 이유를 설명하면서 언급한 동물만 모두 고르면?</p>
+
+    <!-- 동물 버튼 그리드 -->
+    <section class="grid" id="q2-grid" aria-label="선택 버튼"></section>
+
+    <!-- 제어 버튼 -->
+    <section class="row">
+      <button type="button" class="wide back" id="q2-back">← (마지막 되돌리기)</button>
+      <button type="button" class="wide reset" id="q2-reset">다시하기</button>
+      <button type="button" class="wide open" id="q2-open">정답 확인하기</button>
+    </section>
+
+    <div class="msg ok" id="q2-ok"></div>
+    <div class="msg err" id="q2-err"></div>
+    <a class="next" id="q2-next" href="#" target="_blank" rel="noopener">다음 활동 열기</a>
+  </main>
+</div>
+
+<script>
+/* ===================== 여기만 수정 ===================== */
+const CFG = {
+  title:  "흥부전 방탈출",
+  hint:   "다음 중 놀부가 흥부를 도와줄 수 없는 이유를 설명하면서 언급한 동물만 모두 고르면?",
+  // 12개: 쥐~돼지(뱀·닭 포함). 순서 바꾸고 싶으면 이 배열만 수정하세요.
+  buttons: ["쥐","소","돼지","닭","용","뱀","말","개","원숭이","토끼","양","호랑이"],
+  // 정답 시퀀스(복수 허용). 각 항목은 정답에 포함될 라벨들의 배열.
+  // 이 배열의 순서는 상관없습니다.
+  answers: [
+    ["닭","개","돼지"]
+  ],
+  nextURL: "https://sites.google.com/view/qkd/%EB%AC%B8%EC%A0%9C%EC%86%8C%EC%86%8C%EB%93%9C/3-%ED%82%A4%ED%8C%A8%EB%93%9C",
+  successMsg: "딩동댕! 정답입니다! 선생님께 가서 이 화면을 보여드리고 다음 미션을 진행합시다.",
+  errorMsg: "땡! 오답입니다. 다시 시도해 보세요."
+};
+/* ===================== 수정 끝 ===================== */
+
+const $title  = document.getElementById("q2-title");
+const $hint   = document.getElementById("q2-hint");
+const $grid   = document.getElementById("q2-grid");
+const $back   = document.getElementById("q2-back");
+const $reset  = document.getElementById("q2-reset");
+const $open   = document.getElementById("q2-open");
+const $ok     = document.getElementById("q2-ok");
+const $err    = document.getElementById("q2-err");
+const $next   = document.getElementById("q2-next");
+
+$title.textContent  = CFG.title;
+$hint.textContent   = CFG.hint;
+
+// 상태
+const pressedValues = [];
+const pressedButtons = [];
+
+// 유틸
+function hideMessages(){ $ok.style.display="none"; $err.style.display="none"; $next.style.display="none"; }
+function showOk(msg,url){ $ok.textContent = msg; $ok.style.display="block"; $next.href=url; $next.style.display="block"; }
+function showErr(msg){ $err.textContent = msg; $err.style.display="block"; }
+
+// 버튼 생성 (12개 자동 배치)
+CFG.buttons.forEach(label => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "btn";
+  b.textContent = label;
+  b.dataset.val = label;
+  b.setAttribute("aria-pressed","false");
+  b.addEventListener("click", () => {
+    // 🔒 선택 횟수 제한: 이미 선택된 버튼은 다시 눌러도 무시
+    if (pressedButtons.includes(b)) {
+      b.classList.remove("dupe"); // 재트리거를 위해
+      void b.offsetWidth;          // reflow
+      b.classList.add("dupe");
+      sfxTap();                    // 짧은 탭음만
+      return;
+    }
+    pressedValues.push(label);
+    pressedButtons.push(b);
+    b.classList.add("active");
+    b.setAttribute("aria-pressed","true");
+    sfxTap();
+    hideMessages();
+  });
+  $grid.appendChild(b);
+});
+
+// ← 되돌리기
+$back.addEventListener("click", ()=>{
+  if(!pressedValues.length){ sfxWrong(); return; }
+  pressedValues.pop();
+  const btn = pressedButtons.pop();
+  if(btn){ btn.classList.remove("active"); btn.setAttribute("aria-pressed","false"); }
+  sfxBack();
+  hideMessages();
+});
+
+// 다시하기
+$reset.addEventListener("click", ()=>{
+  pressedValues.length = 0;
+  pressedButtons.splice(0).forEach(btn => { btn.classList.remove("active"); btn.setAttribute("aria-pressed","false"); });
+  hideMessages();
+  sfxReset();
+});
+
+// 정답 확인
+$open.addEventListener("click", ()=>{
+  hideMessages();
+  // 정답을 순서에 상관없이 완벽하게 맞혔는지 확인
+  const typedSet = new Set(pressedValues);
+  const answerSet = new Set(CFG.answers[0]);
+  
+  const isCorrect = typedSet.size === answerSet.size && 
+                    [...typedSet].every(val => answerSet.has(val));
+  
+  if(isCorrect){
+      showOk(CFG.successMsg, CFG.nextURL);
+      sfxCorrect();
+  } else {
+      showErr(CFG.errorMsg);
+      sfxWrong();
+  }
+});
+
+// ===== Web Audio 효과음 =====
+let AC;
+function ctx(){ return AC ||= new (window.AudioContext||window.webkitAudioContext)(); }
+function tone(f, d=0.18, type="sine", start=0, gain=0.16){
+  const c = ctx(), t0 = c.currentTime + start, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(gain, t0+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0+d);
+  o.connect(g).connect(c.destination); o.start(t0); o.stop(t0+d+0.02);
+}
+function sfxCorrect(){ tone(784,0.16,"sine",0,0.18); tone(523.25,0.16,"sine",0.16,0.18); tone(1046.5,0.20,"sine",0.32,0.20); } // 딩동댕
+function sfxWrong(){ tone(220,0.20,"square",0,0.18); tone(196,0.20,"square",0,0.10); tone(220,0.18,"square",0.22,0.16); } // 땡
+function sfxBack(){ tone(392,0.08,"triangle",0,0.10); }   // 되돌리기
+function sfxTap(){ tone(880,0.05,"triangle",0,0.08); }   // 버튼 탭/중복 알림
+function sfxReset(){ tone(523.25,0.07,"sine",0,0.08); tone(659.25,0.07,"sine",0.08,0.08); } // 리셋
+</script>
+</body>
+</html>
